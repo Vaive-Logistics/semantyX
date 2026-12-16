@@ -1,0 +1,40 @@
+# EfficientViT-B1 ADE20K, exported by seg_benchmark/export_onnx.py (ws_jazzy). Put the .onnx in
+# $SEMANTIC_INFERENCE_MODEL_DIR (default ~/.semantic_inference). Jetson Orin Nano: 13.5 ms FP16.
+# semantyX config
+# Model: evit_b1_ade20k (ade20k), static input 640x480, batch 1
+# Label grouping: launch with labelspace_name:=ade20k_custom_pedestrian
+segmenter:
+  mask_predictions_with_depth: false
+  model:
+    model_file:             evit_b1_ade20k_640x480.onnx
+    log_severity:           INFO
+    force_rebuild:          false
+    use_fp16:               true
+    use_dla:                false    # Orin Nano has no DLA
+    dla_core:               0
+    # Static input shape: these sizes are ignored by TensorRT.
+    min_optimization_size:    100
+    target_optimization_size: 640
+    max_optimization_size:    2000
+    color:
+        mean:                [0.485, 0.456, 0.406]
+        stddev:              [0.229, 0.224, 0.225]
+        map_to_unit_range:   true
+        normalize:           true
+        rgb_order:           true
+    depth:
+        mean:                0.213
+        stddev:              0.285
+        normalize:           false
+  depth_mask:
+    min_depth: 0.1
+    max_depth: 10.0
+
+image_rotator:
+  rotation: none
+
+show_config:       true
+publish_color:     false
+publish_overlay:   false
+publish_labels:    false
+overlay_alpha:     0.4
