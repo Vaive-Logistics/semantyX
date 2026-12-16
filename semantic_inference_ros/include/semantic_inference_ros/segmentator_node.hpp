@@ -47,6 +47,15 @@ class SegmentatorNode : public rclcpp::Node
             bool publish_overlay = true;
             bool publish_labels = true;
             double overlay_alpha = 0.4;
+            // Size of the published labels: "model" (network output, e.g. 640x480)
+            // or "input" (camera image size, nearest-neighbour upscaled).
+            std::string output_size = "model";
+            // Bayer input (bayer_*8): demosaic by 2x2 binning to half resolution
+            // instead of full-resolution cv_bridge conversion (the network
+            // input is smaller anyway).
+            bool fast_debayer = true;
+            // zlib level for the compressed labels (0-9, 1 = fastest)
+            int png_compression = 1;
         } config;
 
         SegmentatorNode(const rclcpp::NodeOptions& options);
@@ -80,7 +89,10 @@ class SegmentatorNode : public rclcpp::Node
 
         void publish(const std_msgs::msg::Header& header,
                     const cv::Mat& labels,
-                    const cv::Mat& color);
+                    const cv::Mat& color,
+                    const cv::Size& output_size);
+
+        Config loadConfig(const rclcpp::NodeOptions& options);
 
         semantic_inference_msgs::msg::Labels extractLabels();
 };

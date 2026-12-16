@@ -19,21 +19,29 @@ find_package(semantic_inference_msgs REQUIRED)
 find_package(image_transport REQUIRED)
 find_package(sensor_msgs REQUIRED)
 find_package(cv_bridge REQUIRED)
+find_package(rclcpp_components REQUIRED)
 
 include_directories(
   include
 )
 
-# ROS execs
-add_executable(segmentator_node
-              src/segmentator_node.cpp
-              )
-ament_target_dependencies(segmentator_node rclcpp sensor_msgs image_transport cv_bridge semantic_inference_msgs semantic_inference)
+# Node library (also a component: semantic_inference_ros::SegmentatorNode)
+add_library(segmentator_component SHARED src/segmentator_node.cpp)
+ament_target_dependencies(segmentator_component rclcpp rclcpp_components sensor_msgs image_transport cv_bridge semantic_inference_msgs semantic_inference)
+rclcpp_components_register_nodes(segmentator_component "semantic_inference_ros::SegmentatorNode")
 
-# Binaries
-install( TARGETS segmentator_node
-          EXPORT ${PROJECT_NAME}-targets
-  DESTINATION lib/${PROJECT_NAME} )
+# Standalone executable
+add_executable(segmentator_node src/segmentator_main.cpp)
+target_link_libraries(segmentator_node segmentator_component)
+ament_target_dependencies(segmentator_node rclcpp)
+
+install(TARGETS segmentator_component
+  EXPORT ${PROJECT_NAME}-targets
+  ARCHIVE DESTINATION lib
+  LIBRARY DESTINATION lib
+  RUNTIME DESTINATION bin)
+install(TARGETS segmentator_node
+  DESTINATION lib/${PROJECT_NAME})
 
 install(DIRECTORY include/${PROJECT_NAME}/ DESTINATION include/${PROJECT_NAME}/)
 
