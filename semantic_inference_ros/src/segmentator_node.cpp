@@ -69,7 +69,11 @@ void SegmentatorNode::init()
     sub_ = image_transport::create_subscription(this,
                                                 "color/image_raw",
                                                 std::bind(&SegmentatorNode::imageCallback, this, std::placeholders::_1),
-                                                "raw"  // transport hint
+                                                "raw",  // transport hint
+                                                // Newest frame only: with the default (reliable, depth 10)
+                                                // frames queue up when inference is close to the camera
+                                                // period, and labels come out 200-300 ms old.
+                                                rclcpp::SensorDataQoS().keep_last(1).get_rmw_qos_profile()
                                                 );
 }
 
